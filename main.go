@@ -64,5 +64,25 @@ func handleShorten(store *MeomoryStore) http.HandlerFunc {
 	}
 }
 func handleRedirect(store *MeomoryStore) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		code := r.PathValue("code")
 
+		target, err := store.Load(code)
+
+		if errors.Is(err, ErrNotFound) {
+			http.NotFound(w, r)
+			return
+		} else if err != nil {
+			http.Error(w, "Internal Error", http.StatusInternalServerError)
+			return
+		}
+		http.Redirect(w, r, target, http.StatusFound)
+	}
+}
+func generatedCode(n int) (string, error) {
+	b := make([]byte, n)
+	if _, err := rand.Read(b); err != nil {
+		return "", err
+	}
+	return base64.RawStdEncoding.EncodeToString(b)[:n], nil
 }
