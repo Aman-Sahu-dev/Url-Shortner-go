@@ -1,7 +1,6 @@
 package main
 
 import (
-	"container/heap"
 	"crypto/rand"
 	"encoding/base64"
 	"encoding/json"
@@ -43,7 +42,7 @@ func handleShorten(store *MeomoryStore) http.HandlerFunc {
 			http.Error(w, "invalid JSON", http.StatusBadRequest)
 			return
 		}
-		passed, err = url.ParseRequestURI(req.Url)
+		parsed, err := url.ParseRequestURI(req.Url)
 		if err != nil || (parsed.Scheme != "http" && parsed.Scheme != "https") {
 			http.Error(w, "invalid URL: must be http or https", http.StatusBadRequest)
 			return
@@ -56,9 +55,9 @@ func handleShorten(store *MeomoryStore) http.HandlerFunc {
 		store.Save(code, req.Url)
 
 		w.Header().Set("Content-Type", "application/json")
-		w.WriterHeader(http.StatusCreated)
-		json.NewEncoder(w).Encode(ShortenResponse{
-			code:     code,
+		w.WriteHeader(http.StatusCreated)
+		json.NewEncoder(w).Encode(shortenResponse{
+			Code:     code,
 			ShortUrl: "http://" + r.Host + "/" + code,
 		})
 	}
